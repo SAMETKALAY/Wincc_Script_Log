@@ -1,0 +1,41 @@
+Sub F15_Log(ByVal Message, ByRef Save)
+Dim fso, logFolder, logFile, filePath
+Dim currentYear, dayOfYear
+Dim nowDate
+
+ShowSystemAlarm Message
+If Save Then
+   
+
+
+nowDate = Now
+currentYear = Year(nowDate)
+
+' Yılın kaçıncı günü hesaplama
+dayOfYear = DateDiff("d", DateSerial(currentYear, 1, 1), nowDate) + 1
+
+' 3 haneli format (001, 057, 123 gibi)
+dayOfYear = Right("000" & dayOfYear, 3)
+
+logFolder = "C:\Kalay\LOG"
+
+Set fso = CreateObject("Scripting.FileSystemObject")
+
+' Klasör yoksa oluştur
+If Not fso.FolderExists(logFolder) Then
+    fso.CreateFolder(logFolder)
+End If
+
+filePath = logFolder & "\" & currentYear & "_" & dayOfYear & ".txt"
+
+' Append mode (8) ile açıyoruz
+Set logFile = fso.OpenTextFile(filePath, 8, True)
+
+logFile.WriteLine Now & " - " & Message
+
+logFile.Close
+
+Set logFile = Nothing
+Set fso = Nothing
+End If
+End Sub
